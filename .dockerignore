@@ -1,0 +1,11 @@
+# Keep the build context small and keep local secrets out of it
+.git
+node_modules
+dist
+.env
+.env.*
+!.env.example
+diagrams
+k8s
+*.log
+.DS_Store

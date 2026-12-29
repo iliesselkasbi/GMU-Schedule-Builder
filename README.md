@@ -46,6 +46,24 @@ npm run dev
 ```
 The local development server will start automatically at `http://localhost:3000`.
 
+### Option 3: Kubernetes Deployment (minikube)
+```bash
+minikube start
+eval $(minikube docker-env)
+docker build -t gmu-schedule-builder:latest \
+  --build-arg VITE_FIREBASE_API_KEY=$VITE_FIREBASE_API_KEY \
+  --build-arg VITE_FIREBASE_AUTH_DOMAIN=$VITE_FIREBASE_AUTH_DOMAIN \
+  --build-arg VITE_FIREBASE_PROJECT_ID=$VITE_FIREBASE_PROJECT_ID \
+  --build-arg VITE_FIREBASE_STORAGE_BUCKET=$VITE_FIREBASE_STORAGE_BUCKET \
+  --build-arg VITE_FIREBASE_MESSAGING_SENDER_ID=$VITE_FIREBASE_MESSAGING_SENDER_ID \
+  --build-arg VITE_FIREBASE_APP_ID=$VITE_FIREBASE_APP_ID \
+  .
+kubectl apply -f k8s/
+kubectl get pods
+minikube service gmu-schedule-builder --url
+```
+This runs 2 replicas of the Nginx image (`k8s/deployment.yaml`, with CPU/memory requests and limits plus readiness/liveness probes on `/`) behind a NodePort service on port 30080 (`k8s/service.yaml`). Firebase config is passed at image build time because Vite bakes `VITE_*` variables into the bundle.
+
 ---
 
 ## 👨‍💻 Agile Team Contributions & Design Decisions
